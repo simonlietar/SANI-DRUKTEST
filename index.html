@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KlimaatWatt — Proefverslag dichtheid sanitair leidingnet</title>
+<style>
+  :root{
+    --kw-groen:#1a5c4a;
+    --kw-groen-donker:#0e3d30;
+    --kw-geel:#f2b924;
+    --inkt:#22302b;
+    --grijs:#5c6b64;
+    --lijn:#ccd6d1;
+    --lijn-licht:#e4ebe8;
+    --papier:#fbfcfb;
+    --veld:#ffffff;
+    --pass:#1a7a43;
+    --fail:#b3352b;
+    --waarschuwing:#9a6b00;
+    --waarschuwing-bg:#fdf4dd;
+    --info-bg:#eef4f1;
+    --mono:'IBM Plex Mono','Consolas','Menlo',monospace;
+    --sans:'Archivo','Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:var(--sans);color:var(--inkt);background:#e9eeec;font-size:14px;line-height:1.45}
+  .vel{max-width:900px;margin:0 auto;background:var(--papier);min-height:100vh;box-shadow:0 0 40px rgba(14,61,48,.12)}
+
+  header{background:var(--kw-groen-donker);color:#fff;padding:26px 40px 22px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-30px;top:-40px;width:220px;height:220px;border:26px solid rgba(242,185,36,.16);border-radius:50%}
+  .merk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .merk .naam{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .merk .naam span{color:var(--kw-geel)}
+  .merk .sub{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.75)}
+  h1{margin-top:14px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+  .kop-norm{margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--kw-geel);position:relative;z-index:1}
+  .kop-meta{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
+  .kop-meta label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.7);margin-bottom:3px}
+  .kop-meta input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:4px;padding:5px 8px;font-family:var(--mono);font-size:13px;width:170px}
+  .kop-meta input::placeholder{color:rgba(255,255,255,.45)}
+
+  .werkbalk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 40px;background:#fff;border-bottom:1px solid var(--lijn);position:sticky;top:0;z-index:50}
+  .werkbalk .ruimte{flex:1}
+  button{font-family:var(--sans);font-size:13px;font-weight:600;border:1px solid var(--kw-groen);color:var(--kw-groen);background:#fff;border-radius:6px;padding:8px 14px;cursor:pointer}
+  button:hover{background:var(--info-bg)}
+  button.primair{background:var(--kw-groen);color:#fff}
+  button.primair:hover{background:var(--kw-groen-donker)}
+  button:focus-visible{outline:3px solid var(--kw-geel);outline-offset:1px}
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--kw-groen);outline-offset:0}
+
+  main{padding:10px 40px 60px}
+  section.blok{margin-top:26px;border:1px solid var(--lijn);border-radius:10px;background:#fff;overflow:hidden}
+  .blok>.titel{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 18px;background:var(--kw-groen);color:#fff}
+  .blok>.titel h2{font-size:15px;font-weight:700;letter-spacing:.01em}
+  .blok>.titel .norm{font-family:var(--mono);font-size:11px;color:var(--kw-geel)}
+  .blok .inhoud{padding:18px}
+
+  .rooster{display:grid;grid-template-columns:repeat(12,1fr);gap:12px 16px}
+  .veld{display:flex;flex-direction:column;gap:4px}
+  .veld label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--grijs);font-weight:700}
+  .veld input[type=text],.veld input[type=date],.veld input[type=time],.veld input[type=number],.veld select,.veld textarea{
+    border:1px solid var(--lijn);border-radius:5px;padding:7px 9px;font-family:var(--mono);font-size:13px;background:var(--veld);color:var(--inkt);width:100%}
+  .veld textarea{font-family:var(--sans);min-height:56px;resize:vertical}
+  .c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+  @media(max-width:640px){
+    main,header,.werkbalk{padding-left:16px;padding-right:16px}
+    .c8,.c6,.c4,.c3{grid-column:span 12}
+  }
+
+  .stap{display:grid;grid-template-columns:44px 1fr;gap:0 14px;padding:13px 0;border-bottom:1px dashed var(--lijn-licht)}
+  .stap:last-child{border-bottom:none}
+  .stap .nr{width:32px;height:32px;border-radius:50%;background:var(--kw-groen-donker);color:var(--kw-geel);font-family:var(--mono);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .stap .kop{font-weight:700;font-size:13.5px;margin-top:6px}
+  .stap .body{grid-column:2;margin-top:6px}
+  .stap .body p{font-size:12.5px;color:var(--grijs);margin-bottom:8px}
+
+  .checkregel{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:13px}
+  .checkregel input[type=checkbox]{width:16px;height:16px;margin-top:2px;accent-color:var(--kw-groen);flex-shrink:0}
+
+  .pfn{display:flex;gap:6px;flex-wrap:wrap}
+  .pfn label{display:flex;align-items:center;gap:5px;border:1px solid var(--lijn);border-radius:5px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;color:var(--inkt)}
+  .pfn input{accent-color:var(--kw-groen)}
+  .pfn label:has(input:checked){border-color:var(--kw-groen);background:var(--info-bg)}
+  .pfn.eind label:has(input[value=pass]:checked){border-color:var(--pass);background:#e9f5ee;color:var(--pass)}
+  .pfn.eind label:has(input[value=fail]:checked){border-color:var(--fail);background:#fbeeec;color:var(--fail)}
+
+  .berekend{font-family:var(--mono);font-size:13px;background:var(--info-bg);border:1px dashed var(--kw-groen);border-radius:5px;padding:7px 9px;color:var(--kw-groen-donker);min-height:33px}
+  .waarschuwing{background:var(--waarschuwing-bg);border-left:4px solid var(--kw-geel);color:var(--waarschuwing);padding:8px 12px;font-size:12.5px;border-radius:0 5px 5px 0;margin-top:8px}
+  .nota{background:var(--info-bg);border-left:4px solid var(--kw-groen);padding:8px 12px;font-size:12.5px;color:var(--kw-groen-donker);border-radius:0 5px 5px 0;margin-top:8px}
+  .verborgen{display:none!important}
+
+  .handtekeningen{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:6px}
+  @media(max-width:640px){.handtekeningen{grid-template-columns:1fr}}
+  .ht{border:1px solid var(--lijn);border-radius:8px;padding:14px}
+  .ht .rol{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--grijs);font-weight:700}
+  .ht input{border:none;border-bottom:1px solid var(--lijn);border-radius:0;width:100%;font-family:var(--mono);font-size:13px;padding:6px 2px;background:transparent}
+  .ht .lijnlabel{font-size:10px;color:var(--grijs);margin-top:2px}
+  .ht .tekenvak{height:64px;border-bottom:1.5px solid var(--inkt);margin-top:26px}
+
+  footer{padding:16px 40px 30px;font-size:11px;color:var(--grijs);border-top:1px solid var(--lijn-licht)}
+  footer .bronnen{font-family:var(--mono);font-size:10.5px;line-height:1.7}
+
+  @media print{
+    body{background:#fff;font-size:11.5px}
+    .vel{box-shadow:none;max-width:none}
+    .werkbalk,.geen-print{display:none!important}
+    header{padding:18px 24px}
+    main{padding:0 24px 20px}
+    section.blok{break-inside:avoid;margin-top:14px;border-radius:6px}
+    .stap{break-inside:avoid;padding:8px 0}
+    input,select,textarea{border-color:#999!important}
+    button{display:none}
+    footer{padding:12px 24px}
+    header::after{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="vel">
+
+<header>
+  <div class="merk">
+    <div class="naam">Klimaat<span>Watt</span></div>
+    <div class="sub">Warmtepompen &middot; Zonnepanelen &middot; Klimaattechniek</div>
+  </div>
+  <h1>Proefverslag dichtheid sanitair leidingnet</h1>
+  <div class="kop-norm">Drinkwaterinstallatie &middot; Buildwise-procedure 2024/04.06 &middot; cf. NBN EN 806-4</div>
+  <div class="kop-meta">
+    <div><label for="verslagnr">Verslagnummer</label><input id="verslagnr" type="text" placeholder="KW-SAN-2026-___"></div>
+    <div><label for="verslagdatum">Datum verslag</label><input id="verslagdatum" type="date"></div>
+  </div>
+</header>
+
+<div class="werkbalk geen-print">
+  <button class="primair" onclick="window.print()">Afdrukken / PDF</button>
+  <button onclick="exporteerJSON()">Opslaan als JSON</button>
+  <button onclick="document.getElementById('jsonBestand').click()">JSON laden</button>
+  <input type="file" id="jsonBestand" accept=".json" class="verborgen" onchange="importeerJSON(event)">
+  <div class="ruimte"></div>
+  <button onclick="wisFormulier()">Formulier wissen</button>
+</div>
+
+<main>
+
+<section class="blok">
+  <div class="titel"><h2>Project- en werfgegevens</h2></div>
+  <div class="inhoud">
+    <div class="rooster">
+      <div class="veld c6"><label for="project">Project</label><input type="text" id="project"></div>
+      <div class="veld c6"><label for="reftekening">Referentie / tekening</label><input type="text" id="reftekening"></div>
+      <div class="veld c12"><label for="werfadres">Werfadres (plaats van de proef)</label><input type="text" id="werfadres"></div>
+      <div class="veld c6"><label for="klantnaam">Bouwheer / klant</label><input type="text" id="klantnaam"></div>
+      <div class="veld c6"><label for="klantvert">Vertegenwoordiger bouwheer (indien aanwezig)</label><input type="text" id="klantvert"></div>
+      <div class="veld c6"><label for="uitvoerder">Proef uitgevoerd door (persoon/onderneming)</label><input type="text" id="uitvoerder" placeholder="Naam medewerker KlimaatWatt"></div>
+      <div class="veld c3"><label for="proefdatum">Datum proef</label><input type="date" id="proefdatum"></div>
+      <div class="veld c3"><label for="proefuur">Startuur</label><input type="time" id="proefuur"></div>
+    </div>
+  </div>
+</section>
+
+<section class="blok">
+  <div class="titel">
+    <h2>Geteste installatie</h2>
+    <span class="norm">Buildwise 2024/04.06</span>
+  </div>
+  <div class="inhoud">
+    <div class="rooster">
+      <div class="veld c6"><label for="sanSectie">Geteste sectie</label><input type="text" id="sanSectie" placeholder="bv. volledig verdeelnet KW + WW"></div>
+      <div class="veld c6"><label for="sanMateriaal">Leidingmateriaal / verbindingstype</label><input type="text" id="sanMateriaal"></div>
+      <div class="veld c12"><label>Gebouwtype (bepaalt de procedure)</label>
+        <span class="pfn">
+          <label><input type="radio" name="sanGebouw" value="egw" checked onchange="rekenSAN()"> Eengezinswoning, alle koppelingen zichtbaar</label>
+          <label><input type="radio" name="sanGebouw" value="ander" onchange="rekenSAN()"> Ander gebouw / koppelingen niet zichtbaar</label>
+        </span>
+      </div>
+    </div>
+    <div class="nota">Tijdstip van de proef: pas na volledige installatie van het leidingnet — aansluiting op het openbare net (definitief of tijdelijke werfaansluiting), alle leidingen en koppelstukken, waterbehandeling/SWW-productie voor zover drukbestendig, en de tapkranen (of minstens afsluitkranen van het Schell-type). Zo veel mogelijk v&oacute;&oacute;r het dichtmaken van wanden/dekvloeren/schachten en v&oacute;&oacute;r plaatsing van isolatie.</div>
+  </div>
+</section>
+
+<section class="blok">
+  <div class="titel">
+    <h2>Procedure in 8 stappen</h2>
+    <span class="norm">Buildwise 2024/04.06 &middot; cf. NBN EN 806-4</span>
+  </div>
+  <div class="inhoud">
+
+    <!-- Stap 1 -->
+    <div class="stap">
+      <div class="nr">1</div><div class="kop">Definitie proefdruk D<sub>proef</sub></div>
+      <div class="body">
+        <div id="sanEgwBlok">
+          <p>Eengezinswoning: D<sub>proef</sub> = druk van het openbare net, met een <strong>minimum van 3 bar</strong>, te bereiken n&aacute; de watermeter (zo nodig via proefpomp).</p>
+          <div class="rooster">
+            <div class="veld c3"><label for="sanNetdruk">Netdruk na meter (bar)</label><input type="number" id="sanNetdruk" step="0.1" min="0" oninput="rekenSAN()"></div>
+            <div class="veld c3"><label>D<sub>proef</sub> (auto)</label><div class="berekend" id="sanDproefEgw">&ge; 3,0 bar</div></div>
+          </div>
+        </div>
+        <div id="sanAnderBlok" class="verborgen">
+          <p>Ander gebouw: D<sub>proef</sub> = TWD &times; 1,1, waarbij TWD de toelaatbare werkdruk na de meter is.</p>
+          <div class="rooster">
+            <div class="veld c6"><label>TWD beheersbaar met drukverminderaar?</label>
+              <span class="pfn">
+                <label><input type="radio" name="sanTwd" value="ja" checked onchange="rekenSAN()"> Ja — TWD = druk bij volledige opening drukverminderaar</label>
+                <label><input type="radio" name="sanTwd" value="nee" onchange="rekenSAN()"> Nee — TWD = 10 bar</label>
+              </span>
+            </div>
+            <div class="veld c3" id="sanTwdVeld"><label for="sanTwdWaarde">TWD (bar)</label><input type="number" id="sanTwdWaarde" step="0.1" min="0" value="6" oninput="rekenSAN()"></div>
+            <div class="veld c3"><label>D<sub>proef</sub> (auto)</label><div class="berekend" id="sanDproefAnder">6,6 bar</div></div>
+          </div>
+          <div class="checkregel"><input type="checkbox" id="sanChkDemontage"><label for="sanChkDemontage">Toestellen die de proefdruk niet verdragen zijn gedemonteerd (dop/stopkraan of tijdelijke bypass); alle koppelingen blijven zichtbaar</label></div>
+        </div>
+        <div class="checkregel"><input type="checkbox" id="sanChkMano"><label for="sanChkMano">Manometer met nauwkeurigheid 0,2 bar, ge&iuml;nstalleerd op het laagste punt van het leidingnet</label></div>
+      </div>
+    </div>
+
+    <!-- Stap 2 -->
+    <div class="stap">
+      <div class="nr">2</div><div class="kop">Vullen &amp; ontluchten</div>
+      <div class="body">
+        <div class="checkregel"><input type="checkbox" id="sanChkFilter"><label for="sanChkFilter">Filter met maaswijdte &lt; 150 &micro;m op de toevoer vanuit het openbare net, via:</label></div>
+        <div style="margin:2px 0 6px 24px">
+          <span class="pfn">
+            <label><input type="radio" name="sanFilterType" value="vast"> Vaste filter na de watermeter</label>
+            <label><input type="radio" name="sanFilterType" value="mobiel"> Mobiele filter op de vulslang (werfaansluiting)</label>
+          </span>
+        </div>
+        <div class="rooster" style="margin:0 0 8px 24px">
+          <div class="veld c4"><label for="sanFilterMaas">Maaswijdte filter (&micro;m)</label><input type="number" id="sanFilterMaas" step="5" min="0" oninput="rekenSAN()"></div>
+        </div>
+        <div class="waarschuwing verborgen" id="sanFilterWaarschuwing" style="margin:0 0 8px 24px">Maaswijdte moet kleiner zijn dan 150 &micro;m (Buildwise 2024/04.06, stap 2).</div>
+        <div class="checkregel"><input type="checkbox" id="sanChkVullen"><label for="sanChkVullen">Gevuld met drinkwater zonder deeltjes; ontlucht via ontluchters en/of tapkranen</label></div>
+        <div class="checkregel"><input type="checkbox" id="sanChkVisueelVullen"><label for="sanChkVisueelVullen">Zichtbare lekken visueel ge&iuml;nspecteerd tijdens het vullen</label></div>
+      </div>
+    </div>
+
+    <!-- Stap 3 -->
+    <div class="stap">
+      <div class="nr">3</div><div class="kop">Sluiten</div>
+      <div class="body">
+        <div class="checkregel"><input type="checkbox" id="sanChkSluiten"><label for="sanChkSluiten">Alle ontluchters en tapkranen gesloten</label></div>
+        <div class="nota"><strong>Vuistregel afsluitingen:</strong> een gesloten tapkraan telt hier w&eacute;l als geldige afsluiting &mdash; erachter zit buitenlucht, dus een doorlekkende kraan wordt meteen zichtbaar. Zit er &aacute;nder leidingwerk achter een klep (bv. bij het beproeven van een deelnet), scheid de delen dan met doppen en niet met een tussenliggende afsluiter.</div>
+      </div>
+    </div>
+
+    <!-- Stap 4 -->
+    <div class="stap">
+      <div class="nr">4</div><div class="kop">Onder druk zetten</div>
+      <div class="body">
+        <p id="sanDrukEgw">Eengezinswoning: controleren of de druk in het openbare net volstaat om D<sub>proef</sub> te bereiken (zie stap 1).</p>
+        <p id="sanDrukAnder" class="verborgen">Ander gebouw: het leidingnet met een proefpomp op de in stap 1 bepaalde proefdruk brengen.</p>
+        <div class="rooster">
+          <div class="veld c3"><label for="sanTempOmg">Omgevingstemp. (&deg;C)</label><input type="number" id="sanTempOmg" step="0.5" oninput="rekenSAN()"></div>
+          <div class="veld c3"><label for="sanTempWater">Watertemp. (&deg;C)</label><input type="number" id="sanTempWater" step="0.5" oninput="rekenSAN()"></div>
+          <div class="veld c3"><label for="sanBegindruk">Statische druk begin proef, na meter (bar)</label><input type="number" id="sanBegindruk" step="0.1"></div>
+          <div class="veld c3"><label for="sanUurOpDruk">Uur op druk</label><input type="time" id="sanUurOpDruk"></div>
+        </div>
+        <div class="waarschuwing verborgen" id="sanTempWaarschuwing">&Delta;T tussen omgevingslucht en water &gt; 10 &deg;C: <strong>30 minuten wachten</strong> tot de temperaturen in evenwicht zijn v&oacute;&oacute;r de analyse.</div>
+        <div class="checkregel"><input type="checkbox" id="sanChkVisco"><label for="sanChkVisco">Binnendiameter &gt; 63 mm in visco-elastisch (PP, PE, PE-X, PA, PB&hellip;) of gemengd materiaal &rarr; Proefprocedure C uit NBN EN 806-4 gevolgd</label></div>
+      </div>
+    </div>
+
+    <!-- Stap 5 -->
+    <div class="stap">
+      <div class="nr">5</div><div class="kop">Analyse — 10 minuten na het op druk zetten</div>
+      <div class="body">
+        <p id="sanAnalyseEgw">Eengezinswoning: het volledige leidingnet nakijken en alle aansluitingen visueel controleren op lekken.</p>
+        <p id="sanAnalyseAnder" class="verborgen">Ander gebouw: controleren of de gemeten druk gelijk blijft.</p>
+        <div class="rooster">
+          <div class="veld c3"><label for="sanEinddruk">Druk na 10 min (bar)</label><input type="number" id="sanEinddruk" step="0.1"></div>
+          <div class="veld c4"><label>Resultaat analyse</label>
+            <span class="pfn eind">
+              <label><input type="radio" name="sanAnalyse" value="pass"> Dicht / druk constant</label>
+              <label><input type="radio" name="sanAnalyse" value="fail"> Lek vastgesteld</label>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stap 6 -->
+    <div class="stap">
+      <div class="nr">6</div><div class="kop">Herstellen (indien nodig)</div>
+      <div class="body">
+        <div class="rooster">
+          <div class="veld c12"><label for="sanHerstel">Verholpen lekken + locatie — procedure herhaald vanaf stap 1</label><input type="text" id="sanHerstel" placeholder="N.v.t."></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stap 7 -->
+    <div class="stap" id="sanStap7">
+      <div class="nr">7</div><div class="kop">Hermonteren (enkel andere gebouwen)</div>
+      <div class="body">
+        <div class="checkregel"><input type="checkbox" id="sanChkHermonteren"><label for="sanChkHermonteren">Gedemonteerde toestellen teruggeplaatst en visuele dichtheidsproef uitgevoerd volgens de aanpak voor eengezinswoningen (vanaf stap 1)</label></div>
+      </div>
+    </div>
+
+    <!-- Stap 8 -->
+    <div class="stap">
+      <div class="nr">8</div><div class="kop">Eindoordeel &amp; verslag</div>
+      <div class="body">
+        <div class="rooster">
+          <div class="veld c4"><label>Sanitair leidingnet is dicht</label>
+            <span class="pfn eind">
+              <label><input type="radio" name="sanEind" value="pass"> Ja</label>
+              <label><input type="radio" name="sanEind" value="fail"> Nee</label>
+            </span>
+          </div>
+          <div class="veld c8"><label for="sanLekken">Aanwezigheid van lekken + locatie</label><input type="text" id="sanLekken" placeholder="Geen"></div>
+          <div class="veld c12"><label for="sanOpmerkingen">Opmerkingen</label><textarea id="sanOpmerkingen"></textarea></div>
+        </div>
+        <div class="nota">Na de proef en v&oacute;&oacute;r ingebruikname: het sanitaire distributiesysteem volledig spoelen (Buildwise-artikel 2021/04.16). Dit verslag wordt overhandigd aan de bouwheer of zijn vertegenwoordiger.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="blok">
+  <div class="titel"><h2>Ondertekening</h2></div>
+  <div class="inhoud">
+    <div class="handtekeningen">
+      <div class="ht">
+        <div class="rol">Voor KlimaatWatt (uitvoerder)</div>
+        <input type="text" id="htUitvoerder" placeholder="Naam">
+        <div class="lijnlabel">Naam</div>
+        <div class="tekenvak"></div>
+        <div class="lijnlabel">Handtekening &amp; datum</div>
+      </div>
+      <div class="ht">
+        <div class="rol">Voor de bouwheer / vertegenwoordiger</div>
+        <input type="text" id="htKlant" placeholder="Naam">
+        <div class="lijnlabel">Naam</div>
+        <div class="tekenvak"></div>
+        <div class="lijnlabel">Handtekening &amp; datum</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="bronnen">
+    Bron: Buildwise-artikel 2024/04.06, B. Poncelet &amp; L. Vos, &ldquo;Sanitair leidingnet: geef lekken geen kans!&rdquo; (Buildwise Magazine jul-aug 2024, p. 14-15), procedure gebaseerd op NBN EN 806-4.
+  </div>
+  <p style="margin-top:8px">Dit verslag maakt deel uit van het opleveringsdossier. Bewaar een kopie in het projectdossier van KlimaatWatt.</p>
+</footer>
+
+</div>
+
+<script>
+function rekenSAN(){
+  const num=id=>{const v=parseFloat(document.getElementById(id).value);return isNaN(v)?null:v;};
+  const type=document.querySelector('input[name=sanGebouw]:checked').value;
+  const egw=type==='egw';
+
+  document.getElementById('sanEgwBlok').classList.toggle('verborgen',!egw);
+  document.getElementById('sanAnderBlok').classList.toggle('verborgen',egw);
+  document.getElementById('sanDrukEgw').classList.toggle('verborgen',!egw);
+  document.getElementById('sanDrukAnder').classList.toggle('verborgen',egw);
+  document.getElementById('sanAnalyseEgw').classList.toggle('verborgen',!egw);
+  document.getElementById('sanAnalyseAnder').classList.toggle('verborgen',egw);
+  document.getElementById('sanStap7').classList.toggle('verborgen',egw);
+
+  if(egw){
+    const net=num('sanNetdruk');
+    document.getElementById('sanDproefEgw').textContent=
+      net===null?'≥ 3,0 bar (netdruk, min. 3 bar)'
+      :(Math.max(net,3).toFixed(1).replace('.',',')+' bar'+(net<3?' (netdruk < 3 bar → proefpomp nodig)':''));
+  }else{
+    const beheersbaar=document.querySelector('input[name=sanTwd]:checked').value==='ja';
+    document.getElementById('sanTwdVeld').classList.toggle('verborgen',!beheersbaar);
+    const twd=beheersbaar?num('sanTwdWaarde'):10;
+    document.getElementById('sanDproefAnder').textContent=
+      twd===null?'TWD × 1,1':(twd*1.1).toFixed(1).replace('.',',')+' bar (= '+String(twd).replace('.',',')+' × 1,1)';
+  }
+
+  const tO=num('sanTempOmg'),tW=num('sanTempWater');
+  document.getElementById('sanTempWaarschuwing').classList.toggle('verborgen',
+    !(tO!==null&&tW!==null&&Math.abs(tO-tW)>10));
+
+  const maas=num('sanFilterMaas');
+  document.getElementById('sanFilterWaarschuwing').classList.toggle('verborgen',
+    !(maas!==null&&maas>=150));
+}
+
+function verzamel(){
+  const data={_document:'KlimaatWatt dichtheidsproef sanitair — Buildwise 2024/04.06',_versie:1};
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(!el.id&&!el.name)return;
+    if(el.type==='file')return;
+    if(el.type==='checkbox')data['#'+el.id]=el.checked;
+    else if(el.type==='radio'){if(el.checked)data['@'+el.name]=el.value;}
+    else data['#'+el.id]=el.value;
+  });
+  return data;
+}
+function exporteerJSON(){
+  const data=verzamel();
+  const naam=(document.getElementById('verslagnr').value||'dichtheidsproef-sanitair-verslag').replace(/[^\w\-]/g,'_');
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=naam+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importeerJSON(ev){
+  const f=ev.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      Object.entries(data).forEach(([k,v])=>{
+        if(k.startsWith('#')){
+          const el=document.getElementById(k.slice(1));
+          if(!el)return;
+          if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+        }else if(k.startsWith('@')){
+          const el=document.querySelector('input[name="'+k.slice(1)+'"][value="'+v+'"]');
+          if(el)el.checked=true;
+        }
+      });
+      rekenSAN();
+    }catch(e){alert('Kon het JSON-bestand niet lezen: '+e.message);}
+  };
+  r.readAsText(f);
+  ev.target.value='';
+}
+function wisFormulier(){
+  if(!confirm('Alle ingevulde gegevens wissen?'))return;
+  document.querySelectorAll('input,textarea').forEach(el=>{
+    if(el.type==='checkbox'||el.type==='radio')el.checked=el.defaultChecked;
+    else if(el.type!=='file')el.value=el.defaultValue;
+  });
+  document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+  rekenSAN();
+}
+
+document.getElementById('verslagdatum').valueAsDate=new Date();
+rekenSAN();
+</script>
+</body>
+</html>
